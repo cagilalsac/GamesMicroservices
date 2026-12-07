@@ -104,7 +104,8 @@ namespace Games.APP.Migrations
                 {
                     b.HasOne("Games.APP.Domain.Publisher", "Publisher")
                         .WithMany("Games")
-                        .HasForeignKey("PublisherId");
+                        .HasForeignKey("PublisherId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Publisher");
                 });
@@ -114,13 +115,13 @@ namespace Games.APP.Migrations
                     b.HasOne("Games.APP.Domain.Game", "Game")
                         .WithMany("GameGenres")
                         .HasForeignKey("GameId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("Games.APP.Domain.Genre", "Genre")
                         .WithMany("GameGenres")
                         .HasForeignKey("GenreId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Game");

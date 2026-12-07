@@ -11,6 +11,13 @@ namespace Games.APP.Features.Games
     public class GameQueryRequest : IRequest<IQueryable<GameQueryResponse>>
     {
         public string Title { get; set; }
+        public DateTime? ReleaseDateStart { get; set; }
+        public DateTime? ReleaseDateEnd { get; set; }
+        public double? PriceStart { get; set; }
+        public double? PriceEnd { get; set; }
+        public bool? IsTopSeller { get; set; }
+        public int? PublisherId { get; set; }
+        public List<int> GenreIds { get; set; }
     }
 
     public class GameQueryResponse : Record
@@ -63,6 +70,21 @@ namespace Games.APP.Features.Games
             var entityQuery = DbQuery();
             if (!string.IsNullOrWhiteSpace(request.Title))
                 entityQuery = entityQuery.Where(g => g.Title.StartsWith(request.Title.Trim()));
+            if (request.ReleaseDateStart.HasValue)
+                entityQuery = entityQuery.Where(g => g.ReleaseDate >= request.ReleaseDateStart);
+            if (request.ReleaseDateEnd.HasValue)
+                entityQuery = entityQuery.Where(g => g.ReleaseDate <= request.ReleaseDateEnd);
+            if (request.PriceStart.HasValue)
+                entityQuery = entityQuery.Where(g => g.Price >= request.PriceStart);
+            if (request.PriceEnd.HasValue)
+                entityQuery = entityQuery.Where(g => g.Price <= request.PriceEnd);
+            if (request.IsTopSeller.HasValue)
+                entityQuery = entityQuery.Where(g => g.IsTopSeller == request.IsTopSeller);
+            if (request.PublisherId.HasValue)
+                entityQuery = entityQuery.Where(g => g.PublisherId == request.PublisherId);
+            if (request.GenreIds is not null && request.GenreIds.Any())
+                entityQuery = entityQuery.Where(g => request.GenreIds.All(genreId => g.GameGenres.Select(gg => gg.GenreId).Contains(genreId)));
+
             var query = entityQuery.Select(g => new GameQueryResponse
             {
                 Title = g.Title,

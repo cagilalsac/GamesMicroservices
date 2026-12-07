@@ -16,23 +16,21 @@ namespace Games.API.Controllers
             _mediator = mediator;
         }
 
-        //[HttpGet]
-        //public async Task<IActionResult> Get()
-        //{
-        //    var response = await _mediator.Send(new GameQueryRequest());
-        //    var list = await response.ToListAsync();
-        //    if (list.Any())
-        //        return Ok(list);
-        //    return NoContent();
-        //}
-
-        [HttpGet("{title}")]
-        public async Task<IActionResult> Get(string title)
+        [HttpGet]
+        public async Task<IActionResult> Get()
         {
-            var response = await _mediator.Send(new GameQueryRequest()
-            {
-                Title = title
-            });
+            var response = await _mediator.Send(new GameQueryRequest());
+            var list = await response.ToListAsync();
+            if (list.Any())
+                return Ok(list);
+            return NoContent();
+        }
+
+        [HttpPost]
+        [Route("[action]")]
+        public async Task<IActionResult> GetFiltered(GameQueryRequest request)
+        {
+            var response = await _mediator.Send(request);
             var list = await response.ToListAsync();
             if (list.Any())
                 return Ok(list);
