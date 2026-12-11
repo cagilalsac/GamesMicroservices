@@ -36,5 +36,44 @@ namespace Games.API.Controllers
                 return Ok(list);
             return NoContent();
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Post(GameAddRequest request)
+        {
+            if (ModelState.IsValid)
+            { 
+                var response = await _mediator.Send(request);
+                if (response.IsSuccessful)
+                    return Ok(response);
+                ModelState.AddModelError("", response.Message);
+            }
+            return BadRequest(ModelState);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> Put(GameUpdateRequest request)
+        {
+            if (ModelState.IsValid)
+            {
+                var response = await _mediator.Send(request);
+                if (response.IsSuccessful)
+                    return Ok(response);
+                ModelState.AddModelError("", response.Message);
+            }
+            return BadRequest(ModelState);
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (ModelState.IsValid)
+            {
+                var response = await _mediator.Send(new GameRemoveRequest { Id = id });
+                if (response.IsSuccessful)
+                    return Ok(response);
+                ModelState.AddModelError("", response.Message);
+            }
+            return BadRequest(ModelState);
+        }
     }
 }
